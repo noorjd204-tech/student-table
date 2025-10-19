@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>نظام عرض بيانات الطالب</title>
+<style>
+body {
+ font-family: "Tahoma";
+  direction: rtl; 
+  background: #f4f4f4;
+padding: 20px;
+ }
+h2 {
+ text-align: center;
+  color: #333;
+   }
+input {
+ margin: 5px;
+  padding: 6px; 
+  width: 200px; }
+button {
+ padding: 6px 12px;
+  margin: 5px;
+   cursor: pointer;
+    }
+table { width: 100%;
+ margin-top: 20px;
+  border-collapse: collapse;
+background: white; 
+}
+th, td { 
+border: 1px solid #ccc;
+ padding: 8px;
+  text-align: center;
+}
+th {
+ background: #ddd; 
+ }
+
+ 
+</style>
+</head>
+<body>
+
+<h2>نظام إدارة بيانات الطالب </h2>
+
+<label> الرقم الوطني :</label>
+<input type="number" id="ssn"><br>
+
+<label>  اسم الطالب :</label>
+<input type="text" id="name"><br>
+
+<label> الجنس: </label>
+<select name = "gender " id="genders"> 
+    <option value = "males"> males</option>
+    <option value = "female"> female</option>
+</select>
+<br>
+<label>الرقم الجامعي :</label>
+<input type="number" id="id"><br>
+
+<label>الدرجة:</label>
+<input type="number" id="grade"><br>
+
+<button onclick="addStudent()">اضافة طالب جديد</button>
+
+<label>بحث:</label>
+<input type="text" id="searchinput" placeholder="ابحث عن أي بيانات..." onkeyup="searchStudents()">
+<table id="studentsTable">
+<thead>
+<tr>
+  <th> national ID number</th>
+<th> gender</th>
+<th>name</th>
+<th> university id</th>
+<th>grade</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+ <button onclick= " calcstuds()"> total students</button>
+ <button onclick= " calcfemales()"> total female students</button>
+ <button onclick= " calcmales()"> total male students</button>
+ <button onclick= "calcavg()" > calculate average </button>
+ <button onclick= "showgrade()"> best grade</button>
+
+
+<script>
+
+  let totalstudent = 6;
+  let totalmales = 4;
+  let totalfemales = 2;
+  let highestgrade = 0;
+  let totalgrades = 0;
+  let average = 0;
+
+// إنشاء ثالث مصفوفات //
+let names =["علي", "سارة", "محمد", "ليلى", "أحمد"];
+let ids = [101, 102, 103, 104, 105];
+let grades = [88, 95, 76, 90, 82];
+let genders = ["males", "female", "males","female","males"];
+let ssns = [12345,23456,16789,29876,16574]; 
+ names.splice(2,0, "علي احمد علي");
+ ids.splice(2,0, 103);
+ grades.splice(2,0, 90);
+ genders.splice(2,0, "males");
+ ssns.splice(2,0, 10989);
+
+// دالة لطباعة جميع الطالب في الجدول 
+function printStudents() {
+let tableBody = document.querySelector("#studentsTable tbody");
+ tableBody.innerHTML = "" ;
+
+
+for (let i = 0; i < names.length; i++) {
+
+let row = `<tr>
+  <td> ${ssns[i]}</td>
+    <td>${genders[i]}</td>
+<td>${names[i]}</td>
+<td>${ids[i]}</td>
+<td>${grades[i]}</td>
+
+</tr>`;
+
+tableBody.innerHTML += row;
+}
+}
+
+
+function addStudent() {
+let name = document.getElementById("name").value.trim();
+let id = document.getElementById("id").value.trim();
+let grade = document.getElementById("grade").value.trim();
+let gender = document.getElementById("genders").value;
+let ssn= document.getElementById("ssn").value;
+
+
+
+if (gender === "female" && !ssn.startsWith('2')) {
+  alert ("الرقم الوطني للاناث يجب ان يبدا بالرقم 2");
+
+  return ;
+  
+}
+ if (gender === "males" && !ssn.startsWith('1')){
+
+   alert ("الرقم الوطني للذكور يجب ان يبدا بالرقم 1");
+  return ;
+}
+ 
+ 
+
+
+
+
+
+if (name === "" || id === "" || grade === "") {
+alert ("يرجى إدخال جميع البيانات");
+return;
+}
+
+ if (gender === "female" ) {
+  totalfemales++ ;
+} else { 
+  totalmales++;
+}
+genders.push(gender);
+names.push(name);
+ids.push(Number(id));
+ssns.push(Number(ssn));
+grades.push(Number(grade));
+
+totalstudent++;
+
+printStudents();
+
+
+
+document.getElementById("name").value = "";
+document.getElementById("id").value = "";
+document.getElementById("grade").value = "";
+document.getElementById("ssn").value = "";
+
+alert ("!تم إضافة الطالب بنجاح ✅");
+}
+
+
+printStudents();
+function searchStudents() {
+    let searchinputs = document.getElementById("searchinput").value.toLowerCase().trim();
+    let tableBody = document.querySelector("#studentsTable tbody");
+    tableBody.innerHTML = "";
+
+    for (let i = 0; i < names.length; i++) {
+        if (names[i].includes(searchinputs) || 
+            ids[i].toString().includes(searchinputs) || 
+            grades[i].toString().includes(searchinputs) ||
+            genders[i].includes(searchinputs) ||
+            ssns[i].toString().includes(searchinputs))
+           {
+            
+            
+            let row = `<tr>
+                <td>${ssns[i]}</td>
+                <td>${genders[i]}</td>
+                <td>${names[i]}</td>
+                <td>${ids[i]}</td>
+                <td>${grades[i]}</td>
+                
+            </tr>`;
+            tableBody.innerHTML += row;
+        }
+    }
+    
+    if (searchinputs === "") {
+        printStudents();
+    }
+}
+
+function calcstuds(){
+  alert ( ` the current amount of students is ${totalstudent} `);
+}
+ function calcfemales (){
+  alert ( ` the current amount of female students is ${totalfemales} `);
+ } 
+ function calcmales (){
+  alert ( ` the current amount of male students is ${totalmales}`);
+ }
+
+ function calcavg (){
+  let totalgrades = 0;
+  for (i=0;i< grades.length; i++){
+  totalgrades += grades[i];
+  }
+  average = totalgrades / grades.length;
+  alert ( ` the average grade of this course is  ${average} `);
+
+ }
+ function showgrade (){
+  highestgrade = grades[0];
+  for (i=1;i< grades.length; i++){
+    if (grades[i]> highestgrade ){
+      highestgrade= grades[i];
+    }
+   
+  }
+  alert ( ` the highest grade of this course is  ${highestgrade} `);
+ }
+</script>
+
+</body>
+</html>
